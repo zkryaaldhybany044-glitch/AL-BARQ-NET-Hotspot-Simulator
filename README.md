@@ -26,7 +26,23 @@
 
 يتطلب Android SDK وJDK 17 وGradle 8.9. ينشئ GitHub Actions مهمة البناء تلقائياً عند الدفع إلى `main`.
 
-من دون أسرار التوقيع ينتج APK Release غير موقّع. للحصول على APK قابل للتثبيت بتوقيع ثابت، أضف أسرار المستودع التالية: `ANDROID_KEYSTORE_BASE64` و`ANDROID_STORE_PASSWORD` و`ANDROID_KEY_ALIAS` و`ANDROID_KEY_PASSWORD`.
+من دون مفاتيح التوقيع ينتج البناء ملف Release غير موقّع. لإنتاج APK موقّع قابل للتثبيت والتحديث مستقبلاً:
+
+1. أنشئ مفتاحاً على جهازك:
+   ```bash
+   keytool -genkeypair -v -keystore albarq-release.jks -alias albarq -keyalg RSA -keysize 2048 -validity 10000
+   ```
+2. حوّل ملف المفتاح إلى Base64:
+   ```bash
+   base64 -w 0 albarq-release.jks
+   ```
+3. من GitHub افتح **Settings → Secrets and variables → Actions** وأضف:
+   - `ANDROID_KEYSTORE_BASE64`: النص الناتج من Base64.
+   - `ANDROID_STORE_PASSWORD`: كلمة مرور ملف المفتاح.
+   - `ANDROID_KEY_ALIAS`: `albarq`.
+   - `ANDROID_KEY_PASSWORD`: كلمة مرور المفتاح.
+
+لا ترفع ملف `albarq-release.jks` أو كلمات المرور إلى المستودع. بعد إعداد الأسرار، شغّل سير العمل **Android Release Build** من تبويب Actions أو ادفع تحديثاً إلى `main`. سيظهر APK في Artifact باسم `AL-BARQ-NET-Release-APK`. احتفظ بنسخة آمنة من ملف المفتاح؛ فالتحديثات المستقبلية يجب أن تستخدم المفتاح نفسه.
 
 ## حدود المحاكاة
 
