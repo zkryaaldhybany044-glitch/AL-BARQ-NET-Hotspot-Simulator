@@ -25,8 +25,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Configure release signing (optional)
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
+      - name: Configure release signing when secrets are provided
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
@@ -34,13 +33,19 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         shell: bash
         run: |
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/albarq-release.jks"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/albarq-release.jks" >> "$GITHUB_ENV"
-          echo "ANDROID_STORE_PASSWORD=$ANDROID_STORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_STORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/albarq-release.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/albarq-release.jks" >> "$GITHUB_ENV"
+            echo "ANDROID_STORE_PASSWORD=$ANDROID_STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "No signing keystore configured; this workflow will create an unsigned Release APK."
+          fi
       - name: Build Release APK
-        run: gradle --no-daemon :app:assembleRelease
+        run: |
+          gradle --version
+          gradle --no-daemon :app:assembleRelease
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
