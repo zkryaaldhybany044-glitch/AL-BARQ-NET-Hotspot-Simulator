@@ -55,8 +55,25 @@ class HotspotEngine {
         val password = value(params, "password", "pass", "pwd")
         val normalized = username.uppercase(Locale.ROOT)
 
+        if (username.isBlank()) {
+            active = null
+            lastError = ""
+            return JSONObject()
+                .put("logged_in", false)
+                .put("link_login_only", "/login")
+                .put("link_logout", "/logout")
+                .put("link_status", "/status")
+                .put("nas_id", "AL-BARQ NET Simulator")
+                .put("ip", "192.0.2.100")
+                .put("mac", "02%3A00%3A00%3A00%3A00%3A01")
+                .put("trial", "no")
+                .put("username", "")
+                .put("action", "onLoginStart")
+                .toString()
+        }
+
         val error = when {
-            username.isBlank() -> "invalid username or password"
+            normalized == "EXPIRED-2000" -> "uptime limit reached"
             normalized == "EXPIRED-2000" -> "uptime limit reached"
             normalized == "TRAFFIC-3000" -> "transfer limit reached"
             normalized == "BARQ-1001" && password != "1234" -> "invalid password"
