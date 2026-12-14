@@ -67,7 +67,8 @@ class HotspotEngine {
         val normalized = username.uppercase(Locale.ROOT)
 
         if (username.isBlank()) {
-            active = null
+            val current = active
+            if (current != null) return sessionJson(current, "onLoggedIn")
             lastError = ""
             return JSONObject()
                 .put("logged_in", false)
