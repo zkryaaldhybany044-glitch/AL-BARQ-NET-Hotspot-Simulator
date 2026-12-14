@@ -178,7 +178,7 @@ class HotspotEngine {
             "login-by" to "http-chap",
             "packets-in" to "120",
             "packets-out" to "96",
-            "bytesm" to "m056fd9fdfdsffdfd1697455${state.username}dsfd6571fgfgfgfgdf53sdfdsfgsd14"
+            "bytesm" to "m056fd9fdfdsffsdffdfd1697455${state.username}dsfd6571fgfgfgfgdf53sdfdsfgsd14"
         )
         params.forEach { (key, value) -> variables.putIfAbsent(key, value) }
         return variables
@@ -208,7 +208,7 @@ class HotspotEngine {
             .put("session_time_left_secs", "3599")
             .put("uptime", state.uptimeText)
             .put("uptime_secs", ((System.currentTimeMillis() - session.connectedAt) / 1000L).toString())
-            .put("bytesm", "m056fd9fdfdsffdfd1697455${session.username}dsfd6571fgfgfgfgdf53sdfdsfgsd14")
+            .put("bytesm", "m056fd9fdfdsffsdffdfd1697455${session.username}dsfd6571fgfgfgfgdf53sdfdsfgsd14")
             .put("action", action)
             .toString()
     }
