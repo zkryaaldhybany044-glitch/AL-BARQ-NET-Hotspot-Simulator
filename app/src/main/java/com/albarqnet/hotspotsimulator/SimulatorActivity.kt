@@ -163,16 +163,28 @@ class SimulatorActivity : Activity() {
         val pass = JSONObject.quote(password)
         val script = """
             (function(){
-              var set=function(selector,value){
-                var field=document.querySelector(selector);
+              var inputs=Array.prototype.slice.call(document.querySelectorAll('input'));
+              var usable=function(e){return !e.disabled && e.type!=='submit' && e.type!=='button' && e.type!=='checkbox' && e.type!=='radio';};
+              var byAttr=function(attr){return inputs.find(function(e){return usable(e) && e.hasAttribute(attr);});};
+              var byName=function(words,exclude){
+                return inputs.find(function(e){
+                  if(!usable(e)) return false;
+                  var key=((e.name||'')+' '+(e.id||'')).toLowerCase();
+                  return words.some(function(w){return key.indexOf(w)>=0;}) &&
+                    !exclude.some(function(w){return key.indexOf(w)>=0;});
+                });
+              };
+              var username=byAttr('username-field') || byName(['username','user','card','voucher','login','code'],['password','pass']);
+              var password=byAttr('password-field') || byName(['password','passwd','pass','pwd'],[]);
+              if(!username) username=inputs.find(function(e){return usable(e) && (e.type==='text' || e.type==='tel' || e.type==='number');});
+              var put=function(field,value){
                 if(field){field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));}
               };
-              set('input[username-field],input[name=username],input[name=user]', $user);
-              set('input[password-field],input[name=password],input[name=pass]', $pass);
+              put(username,$user);
+              put(password,$pass);
               if(typeof userLogin==='function'){userLogin();}
               else {
-                var field=document.querySelector('input[name=username],input[username-field]');
-                var form=field ? field.form : document.querySelector('form');
+                var form=(username && username.form) || (password && password.form) || document.querySelector('form');
                 if(form){if(form.requestSubmit){form.requestSubmit();}else{form.submit();}}
               }
             })();
