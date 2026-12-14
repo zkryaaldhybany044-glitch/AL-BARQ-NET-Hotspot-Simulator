@@ -107,6 +107,9 @@ class SimulatorServer(
             guessed == "application/javascript" -> "application/javascript; charset=utf-8"
             ext == "js" -> "application/javascript; charset=utf-8"
             ext == "json" -> "application/json; charset=utf-8"
+            ext == "woff2" -> "font/woff2"
+            ext == "woff" -> "font/woff"
+            ext == "ttf" -> "font/ttf"
             ext == "svg" -> "image/svg+xml"
             else -> guessed ?: "application/octet-stream"
         }
