@@ -164,7 +164,7 @@ class SimulatorActivity : Activity() {
         val script = """
             (function(){
               var inputs=Array.prototype.slice.call(document.querySelectorAll('input'));
-              var usable=function(e){return !e.disabled && e.type!=='submit' && e.type!=='button' && e.type!=='checkbox' && e.type!=='radio';};
+              var usable=function(e){return !e.disabled && e.type!=='hidden' && e.type!=='file' && e.type!=='submit' && e.type!=='button' && e.type!=='checkbox' && e.type!=='radio';};
               var byAttr=function(attr){return inputs.find(function(e){return usable(e) && e.hasAttribute(attr);});};
               var byName=function(words,exclude){
                 return inputs.find(function(e){
