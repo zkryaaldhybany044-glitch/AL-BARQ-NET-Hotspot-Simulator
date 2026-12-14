@@ -51,8 +51,19 @@ class HotspotEngine {
     }
 
     fun handleLogin(params: Map<String, String>): String {
-        val username = value(params, "username", "user", "card", "voucher", "login", "identity").trim()
-        val password = value(params, "password", "pass", "pwd")
+        val username = value(params, "username", "user", "card", "voucher", "login", "identity")
+            .ifBlank {
+                params.entries.firstOrNull {
+                    val key = it.key.lowercase(Locale.ROOT)
+                    key.contains("user") || key.contains("card") || key.contains("voucher") || key.contains("login") || key.contains("code")
+                }?.value.orEmpty()
+            }.trim()
+        val password = value(params, "password", "pass", "pwd").ifBlank {
+            params.entries.firstOrNull {
+                val key = it.key.lowercase(Locale.ROOT)
+                key.contains("password") || key.contains("pass") || key.contains("pwd")
+            }?.value.orEmpty()
+        }
         val normalized = username.uppercase(Locale.ROOT)
 
         if (username.isBlank()) {
@@ -73,7 +84,6 @@ class HotspotEngine {
         }
 
         val error = when {
-            normalized == "EXPIRED-2000" -> "uptime limit reached"
             normalized == "EXPIRED-2000" -> "uptime limit reached"
             normalized == "TRAFFIC-3000" -> "transfer limit reached"
             normalized == "BARQ-1001" && password != "1234" -> "invalid password"
