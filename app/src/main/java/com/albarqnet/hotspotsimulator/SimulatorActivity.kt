@@ -182,10 +182,17 @@ class SimulatorActivity : Activity() {
               };
               put(username,$user);
               put(password,$pass);
-              if(typeof userLogin==='function'){userLogin();}
-              else {
+              var submitted=false;
+              if(typeof userLogin==='function'){
+                try{userLogin();submitted=true;}catch(ignore){}
+              }
+              if(!submitted){
                 var form=(username && username.form) || (password && password.form) || document.querySelector('form');
                 if(form){if(form.requestSubmit){form.requestSubmit();}else{form.submit();}}
+                else if(username){
+                  var query='/login?username='+encodeURIComponent(username.value)+'&password='+encodeURIComponent(password?password.value:'')+'&var=callBack';
+                  fetch(query);
+                }
               }
             })();
         """.trimIndent()
