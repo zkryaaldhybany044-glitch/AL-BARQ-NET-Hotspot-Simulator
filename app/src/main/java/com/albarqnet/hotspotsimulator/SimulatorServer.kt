@@ -39,7 +39,7 @@ class SimulatorServer(
         }
 
         val route = path.lowercase(Locale.ROOT)
-        val callback = params.containsKey("var") || params.containsKey("callback") || params.containsKey("action")
+        val callback = params.containsKey("var") || params.containsKey("callback") || params.containsKey("action") || params.keys.any { it.equals("username", true) || it.equals("user", true) || it.equals("password", true) || it.equals("pass", true) || it.equals("voucher", true) || it.equals("card", true) }
         when (route) {
             "/login" -> if (session.method == Method.POST || callback) return jsonResponse(engine.handleLogin(params))
             "/status" -> if (callback || !File(templateRoot, "status.html").isFile) return jsonResponse(engine.handleStatus())
