@@ -42,7 +42,7 @@ class SimulatorActivity : Activity() {
         window.statusBarColor = Color.rgb(7, 19, 38)
         window.navigationBarColor = Color.rgb(7, 19, 38)
         val templateRoot = intent.getStringExtra(MainActivity.EXTRA_TEMPLATE_ROOT)?.let { File(it) }
-        if (templateRoot == null || !File(templateRoot, "index.html").isFile) {
+        if (templateRoot == null || !(File(templateRoot, "index.html").isFile || File(templateRoot, "login.html").isFile || File(templateRoot, "redirect.html").isFile)) {
             Toast.makeText(this, "قالب Hotspot غير صالح", Toast.LENGTH_LONG).show()
             finish()
             return
@@ -58,7 +58,7 @@ class SimulatorActivity : Activity() {
         }
         buildScreen()
         handler.post(statusUpdater)
-        webView.loadUrl(server.baseUrl + "/index.html")
+        webView.loadUrl(server.baseUrl + "/")
     }
 
     private fun buildScreen() {
