@@ -3,6 +3,7 @@ package com.albarqnet.hotspotsimulator
 import org.json.JSONObject
 import java.util.Locale
 import java.net.URLEncoder
+import java.security.MessageDigest
 import java.nio.charset.StandardCharsets
 
 data class SessionSnapshot(
@@ -89,8 +90,8 @@ class HotspotEngine {
         val error = when {
             normalized == "EXPIRED-2000" -> "uptime limit reached"
             normalized == "TRAFFIC-3000" -> "transfer limit reached"
-            normalized == "BARQ-1001" && password != "1234" -> "invalid password"
-            normalized == "BARQ-2026" && password != "2026" -> "invalid password"
+            normalized == "BARQ-1001" && !passwordMatches(password, "1234") -> "invalid password"
+            normalized == "BARQ-2026" && !passwordMatches(password, "2026") -> "invalid password"
             normalized == "BARQ-1001" || normalized == "BARQ-2026" -> ""
             else -> "invalid username or password"
         }
@@ -247,6 +248,19 @@ class HotspotEngine {
             .toString()
     }
 
+    private fun passwordMatches(provided: String, plainText: String): Boolean =
+        provided == plainText || provided.equals(chapHash(plainText), ignoreCase = true)
+
+    private fun chapHash(password: String): String {
+        val digest = MessageDigest.getInstance("MD5")
+        digest.update(byteArrayOf(0x01))
+        digest.update(password.toByteArray(Charsets.UTF_8))
+        digest.update(byteArrayOf(
+            0xEF.toByte(), 0x0D, 0xD8.toByte(), 0x0B, 0x11, 0x9C.toByte(), 0x65, 0xA5.toByte(),
+            0xC3.toByte(), 0xAB.toByte(), 0x62, 0xA6.toByte(), 0x5B, 0x7D, 0xFD.toByte(), 0xCE.toByte()
+        ))
+        return digest.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+    }
     private fun value(params: Map<String, String>, vararg names: String): String {
         for (name in names) {
             params[name]?.let { return it }
