@@ -2,6 +2,8 @@ package com.albarqnet.hotspotsimulator
 
 import org.json.JSONObject
 import java.util.Locale
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 data class SessionSnapshot(
     val connected: Boolean,
@@ -154,11 +156,28 @@ class HotspotEngine {
             "var" to (params["var"] ?: ""),
             "logged-in" to state.connected.toString(),
             "link-login-only" to "/login",
+            "link-login" to "/login",
             "link-logout" to "/logout",
             "link-status" to "/status",
+            "link-orig" to (params["dst"] ?: "/"),
+            "link-orig-esc" to URLEncoder.encode(params["dst"] ?: "/", StandardCharsets.UTF_8.name()),
+            "link-redirect" to (params["dst"] ?: "/"),
             "identity" to "AL-BARQ NET Simulator",
+            "server-name" to "AL-BARQ NET Simulator",
             "ip" to state.ip,
+            "mac" to "02:00:00:00:00:01",
             "mac-esc" to "02%3A00%3A00%3A00%3A00%3A01",
+            "username-esc" to URLEncoder.encode(state.username, StandardCharsets.UTF_8.name()),
+            "user-esc" to URLEncoder.encode(state.username, StandardCharsets.UTF_8.name()),
+            "chap-id" to "\\001",
+            "chap-challenge" to "\\357\\015\\330\\013\\021\\234\\145\\245\\303\\253\\142\\246\\133\\175\\375\\316",
+            "popup" to "false",
+            "login-by" to "http-chap",
+            "refresh-timeout" to "1m",
+            "session-id" to "ALBARQ-LOCAL",
+            "advert-pending" to "no",
+            "http-status" to "",
+            "http-header" to "",
             "trial" to "no",
             "username" to state.username,
             "username2" to state.username,
@@ -177,8 +196,8 @@ class HotspotEngine {
             "uptime" to state.uptimeText,
             "uptime-secs" to if (state.connected) ((System.currentTimeMillis() - (active?.connectedAt ?: System.currentTimeMillis())) / 1000L).toString() else "0",
             "login-by" to "http-chap",
-            "packets-in" to "120",
-            "packets-out" to "96",
+            "packets-in" to (state.bytesIn / 1024L).toString(),
+            "packets-out" to (state.bytesOut / 1024L).toString(),
             "bytesm" to "m056fd9fdfdsffsdffdfd1697455${state.username}dsfd6571fgfgfgfgdf53sdfdsfgsd14"
         )
         params.forEach { (key, value) -> variables.putIfAbsent(key, value) }
