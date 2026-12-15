@@ -45,9 +45,4 @@
     <path
         android:fillColor="#FFB900"
         android:pathData="M61,13 L37,54 L52,54 L43,94 L76,48 L60,48 L69,13 Z" />
-    <path
-        android:fillColor="#FFF0A6"
-        android:pathData="M61,13 L37,54 L52,54 L43,94 L76,48 L60,48 L69,13 Z"
-        android:strokeColor="#FFE06B"
-        android:strokeWidth="1.5" />
 </vector>
