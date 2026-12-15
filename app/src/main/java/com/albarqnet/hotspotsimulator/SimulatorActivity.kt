@@ -12,11 +12,9 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import org.json.JSONObject
 import java.io.File
 
 class SimulatorActivity : Activity() {
@@ -118,27 +116,11 @@ class SimulatorActivity : Activity() {
         }
         page.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        val testPanel = LinearLayout(this).apply {
+        val actionsBar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(9), dp(8), dp(9), dp(8))
             setBackgroundColor(Color.rgb(11, 27, 49))
         }
-        testPanel.addView(TextView(this).apply {
-            text = "بطاقات الاختبار السريع"
-            textSize = 12f
-            setTextColor(Color.rgb(189, 204, 227))
-        }, LinearLayout.LayoutParams(-1, dp(22)))
-
-        val horizontal = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        TestCards.presets.forEach { card ->
-            val button = textButton(card.title)
-            button.setOnClickListener { fillCard(card.username, card.password) }
-            row.addView(button, LinearLayout.LayoutParams(-2, dp(42)).apply { marginEnd = dp(7) })
-        }
-        horizontal.addView(row)
-        testPanel.addView(horizontal, LinearLayout.LayoutParams(-1, dp(44)))
-
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -153,50 +135,9 @@ class SimulatorActivity : Activity() {
             webView.evaluateJavascript("if(typeof userLogout==='function'){userLogout();}else{fetch('/logout?var=callBack');}", null)
         }
         actions.addView(logout, LinearLayout.LayoutParams(0, dp(40), 1f))
-        testPanel.addView(actions, LinearLayout.LayoutParams(-1, dp(42)))
-        page.addView(testPanel)
+        actionsBar.addView(actions, LinearLayout.LayoutParams(-1, dp(42)))
+        page.addView(actionsBar)
         setContentView(page)
-    }
-
-    private fun fillCard(username: String, password: String) {
-        val user = JSONObject.quote(username)
-        val pass = JSONObject.quote(password)
-        val script = """
-            (function(){
-              var inputs=Array.prototype.slice.call(document.querySelectorAll('input'));
-              var usable=function(e){return !e.disabled && e.type!=='hidden' && e.type!=='file' && e.type!=='submit' && e.type!=='button' && e.type!=='checkbox' && e.type!=='radio';};
-              var byAttr=function(attr){return inputs.find(function(e){return usable(e) && e.hasAttribute(attr);});};
-              var byName=function(words,exclude){
-                return inputs.find(function(e){
-                  if(!usable(e)) return false;
-                  var key=((e.name||'')+' '+(e.id||'')).toLowerCase();
-                  return words.some(function(w){return key.indexOf(w)>=0;}) &&
-                    !exclude.some(function(w){return key.indexOf(w)>=0;});
-                });
-              };
-              var username=byAttr('username-field') || byName(['username','user','card','voucher','login','code'],['password','pass']);
-              var password=byAttr('password-field') || byName(['password','passwd','pass','pwd'],[]);
-              if(!username) username=inputs.find(function(e){return usable(e) && (e.type==='text' || e.type==='tel' || e.type==='number');});
-              var put=function(field,value){
-                if(field){field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));}
-              };
-              put(username,$user);
-              put(password,$pass);
-              var submitted=false;
-              if(typeof userLogin==='function'){
-                try{userLogin();submitted=true;}catch(ignore){}
-              }
-              if(!submitted){
-                var form=(username && username.form) || (password && password.form) || document.querySelector('form');
-                if(form){if(form.requestSubmit){form.requestSubmit();}else{form.submit();}}
-                else if(username){
-                  var query='/login?username='+encodeURIComponent(username.value)+'&password='+encodeURIComponent(password?password.value:'')+'&var=callBack';
-                  fetch(query);
-                }
-              }
-            })();
-        """.trimIndent()
-        webView.evaluateJavascript(script, null)
     }
 
     private fun textButton(value: String) = Button(this).apply {
