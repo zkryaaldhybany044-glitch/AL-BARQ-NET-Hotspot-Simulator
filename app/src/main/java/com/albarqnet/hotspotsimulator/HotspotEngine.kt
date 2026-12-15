@@ -15,18 +15,6 @@ data class SessionSnapshot(
     val bytesOut: Long = 0
 )
 
-data class TestCard(val title: String, val username: String, val password: String)
-
-object TestCards {
-    val presets = listOf(
-        TestCard("بطاقة صحيحة", "BARQ-1001", "1234"),
-        TestCard("بطاقة ثانية", "BARQ-2026", "2026"),
-        TestCard("كلمة مرور خاطئة", "BARQ-1001", "0000"),
-        TestCard("بطاقة منتهية", "EXPIRED-2000", "2000"),
-        TestCard("الرصيد منتهٍ", "TRAFFIC-3000", "3000"),
-        TestCard("بطاقة غير موجودة", "NO-CARD-404", "4040")
-    )
-}
 
 class HotspotEngine {
     private data class ActiveSession(
@@ -88,11 +76,12 @@ class HotspotEngine {
         }
 
         val error = when {
-            normalized == "EXPIRED-2000" -> "uptime limit reached"
-            normalized == "TRAFFIC-3000" -> "transfer limit reached"
-            normalized == "BARQ-1001" && !passwordMatches(password, "1234") -> "invalid password"
-            normalized == "BARQ-2026" && !passwordMatches(password, "2026") -> "invalid password"
-            normalized == "BARQ-1001" || normalized == "BARQ-2026" -> ""
+            normalized == "773735182" && !passwordMatches(password, "12345") -> "invalid password"
+            normalized == "500123456" && !passwordMatches(password, "12345") -> "invalid password"
+            normalized == "771451806" && !passwordMatches(password, "101160") -> "invalid password"
+            normalized == "773735182" -> "uptime limit reached"
+            normalized == "500123456" -> "transfer limit reached"
+            normalized == "771451806" -> ""
             else -> "invalid username or password"
         }
 
