@@ -29,7 +29,7 @@ class SimulatorActivity : Activity() {
                 val state = engine.snapshot()
                 statusLine.text = if (state.connected) {
                     "● متصل تجريبياً: ${state.username}  •  ${state.uptimeText}  •  IP: ${state.ip}  •  ↓ ${state.bytesIn} B / ↑ ${state.bytesOut} B"
-                } else "● غير متصل — اختر بطاقة اختبار أو أدخل بياناتك"
+                } else "● غير متصل — أدخل رقم الكرت وكلمة المرور في القالب"
             }
             handler.postDelayed(this, 1000)
         }
