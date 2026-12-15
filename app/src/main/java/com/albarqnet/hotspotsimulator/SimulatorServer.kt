@@ -38,14 +38,26 @@ class SimulatorServer(
             }
         }
 
-        when (path.lowercase(Locale.ROOT)) {
-            "/login" -> return jsonResponse(engine.handleLogin(params))
-            "/status" -> return jsonResponse(engine.handleStatus())
-            "/logout" -> return jsonResponse(engine.handleLogout())
+        val route = path.lowercase(Locale.ROOT)
+        val callback = params.containsKey("var") || params.containsKey("callback") || params.containsKey("action")
+        when (route) {
+            "/login" -> if (session.method == Method.POST || callback) return jsonResponse(engine.handleLogin(params))
+            "/status" -> if (callback || !File(templateRoot, "status.html").isFile) return jsonResponse(engine.handleStatus())
+            "/logout" -> if (session.method == Method.POST || callback || !File(templateRoot, "logout.html").isFile) return jsonResponse(engine.handleLogout())
         }
 
-        var relative = path.trimStart('/')
-        if (relative.isBlank()) relative = "index.html"
+        var relative = when (route) {
+            "/login" -> "login.html"
+            "/status" -> "status.html"
+            "/logout" -> "logout.html"
+            else -> path.trimStart('/')
+        }
+        if (relative.isBlank()) relative = when {
+            File(templateRoot, "index.html").isFile -> "index.html"
+            File(templateRoot, "login.html").isFile -> "login.html"
+            File(templateRoot, "redirect.html").isFile -> "redirect.html"
+            else -> "index.html"
+        }
         if (relative.endsWith("/")) relative += "index.html"
         val requested = File(templateRoot, relative).canonicalFile
         val rootPath = templateRoot.canonicalPath
