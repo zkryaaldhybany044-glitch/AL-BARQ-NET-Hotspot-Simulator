@@ -1,6 +1,7 @@
 package com.albarqnet.hotspotsimulator
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -25,6 +26,7 @@ class MainActivity : Activity() {
     private lateinit var folderButton: Button
     private lateinit var zipButton: Button
     private lateinit var previewButton: Button
+    private lateinit var libraryButton: Button
     private val prefs by lazy { getSharedPreferences("albarq_simulator", MODE_PRIVATE) }
 
     companion object {
@@ -109,6 +111,9 @@ class MainActivity : Activity() {
         statusText = label("لم يتم استيراد قالب بعد.", 13f, Color.rgb(178, 194, 219))
         statusText.setPadding(0, dp(8), 0, 0)
         stateCard.addView(statusText, matchWrap())
+        libraryButton = actionButton("فتح مكتبة القوالب", Color.rgb(36, 91, 166))
+        libraryButton.setOnClickListener { showTemplateLibrary() }
+        stateCard.addView(libraryButton, buttonParams().apply { topMargin = dp(12) })
         content.addView(stateCard, cardParams().apply { topMargin = dp(14) })
 
         val features = label(
@@ -127,12 +132,15 @@ class MainActivity : Activity() {
 
     private fun refreshImportedState() {
         val root = prefs.getString("template_root", null)?.let { File(it) }
-        if (root != null && root.isDirectory && File(root, "index.html").isFile) {
+        val roots = (prefs.getStringSet("template_roots", emptySet()) ?: emptySet()).filter { path -> val dir = File(path); dir.isDirectory && hasEntryPage(dir) }.toSet()
+        prefs.edit().putStringSet("template_roots", roots).apply()
+        libraryButton.isEnabled = roots.isNotEmpty()
+        if (root != null && root.isDirectory && hasEntryPage(root)) {
             val files = root.walkTopDown().filter { it.isFile }.toList()
             val html = files.count { it.extension.equals("html", true) }
             val scripts = files.count { it.extension.equals("js", true) }
             val styles = files.count { it.extension.equals("css", true) }
-            statusText.text = "القالب جاهز: ${root.name}\nالملفات: ${files.size} | HTML: $html | JS: $scripts | CSS: $styles"
+            statusText.text = "القالب النشط: ${root.name}\nالقوالب في المكتبة: ${roots.size} | الملفات: ${files.size} | HTML: $html | JS: $scripts | CSS: $styles"
             previewButton.isEnabled = true
         } else {
             statusText.text = "لم يتم استيراد قالب بعد. اختر مجلد Hotspot أو ملف ZIP."
@@ -175,13 +183,14 @@ class MainActivity : Activity() {
         statusText.text = message
         thread(name = "template-import") {
             try {
-                val destination = File(filesDir, "templates/current")
-                if (destination.exists()) destination.deleteRecursively()
+                val destination = File(filesDir, "templates/template-${System.currentTimeMillis()}")
                 if (!destination.mkdirs()) throw IllegalStateException("تعذر إنشاء مجلد الاستيراد")
                 importer(destination)
                 val template = locateTemplateRoot(destination)
-                    ?: throw IllegalArgumentException("لم أجد index.html. اختر مجلد Hotspot الذي يحتوي ملفات القالب.")
-                prefs.edit().putString("template_root", template.absolutePath).apply()
+                    ?: throw IllegalArgumentException("لم أجد index.html أو login.html أو redirect.html في القالب.")
+                val roots = (prefs.getStringSet("template_roots", emptySet()) ?: emptySet()).toMutableSet()
+                roots.add(template.absolutePath)
+                prefs.edit().putString("template_root", template.absolutePath).putStringSet("template_roots", roots).apply()
                 runOnUiThread {
                     setImportEnabled(true)
                     refreshImportedState()
@@ -270,7 +279,7 @@ class MainActivity : Activity() {
 
     private fun locateTemplateRoot(base: File): File? {
         fun search(directory: File, depth: Int): File? {
-            if (File(directory, "index.html").isFile) return directory
+            if (hasEntryPage(directory)) return directory
             if (depth <= 0) return null
             return directory.listFiles()?.filter { it.isDirectory }?.sortedBy { it.name}
                 ?.firstNotNullOfOrNull { search(it, depth - 1) }
@@ -278,11 +287,38 @@ class MainActivity : Activity() {
         return search(base, 4)
     }
 
+    private fun hasEntryPage(root: File): Boolean =
+        File(root, "index.html").isFile || File(root, "login.html").isFile || File(root, "redirect.html").isFile
+
+    private fun showTemplateLibrary() {
+        val roots = (prefs.getStringSet("template_roots", emptySet()) ?: emptySet())
+            .filter { path -> val dir = File(path); dir.isDirectory && hasEntryPage(dir) }
+            .sortedBy { File(it).name.lowercase() }
+        if (roots.isEmpty()) {
+            Toast.makeText(this, "مكتبة القوالب فارغة", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val labels = roots.map { path ->
+            val dir = File(path)
+            (if (path == prefs.getString("template_root", null)) "✓ " else "") + dir.name
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("مكتبة القوالب")
+            .setItems(labels) { _, which ->
+                val chosen = roots[which]
+                prefs.edit().putString("template_root", chosen).apply()
+                refreshImportedState()
+                Toast.makeText(this, "تم تفعيل القالب: ${File(chosen).name}", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("إغلاق", null)
+            .show()
+    }
+
     private fun openSimulator() {
         val path = prefs.getString("template_root", null) ?: return
         val root = File(path)
-        if (!File(root, "index.html").isFile) {
-            Toast.makeText(this, "القالب لا يحتوي على index.html", Toast.LENGTH_LONG).show()
+        if (!hasEntryPage(root)) {
+            Toast.makeText(this, "القالب لا يحتوي على صفحة دخول أو فهرس صالح", Toast.LENGTH_LONG).show()
             return
         }
         startActivity(Intent(this, SimulatorActivity::class.java).putExtra(EXTRA_TEMPLATE_ROOT, path))
