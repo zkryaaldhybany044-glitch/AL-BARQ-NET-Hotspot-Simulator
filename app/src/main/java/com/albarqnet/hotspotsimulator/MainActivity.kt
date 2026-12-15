@@ -135,7 +135,10 @@ class MainActivity : Activity() {
         val roots = (prefs.getStringSet("template_roots", emptySet()) ?: emptySet()).filter { path -> val dir = File(path); dir.isDirectory && hasEntryPage(dir) }.toSet()
         prefs.edit().putStringSet("template_roots", roots).apply()
         libraryButton.isEnabled = roots.isNotEmpty()
-        if (root != null && root.isDirectory && hasEntryPage(root)) {
+        val activeRoot = if (root != null && root.isDirectory && hasEntryPage(root)) root else roots.firstOrNull()?.let { File(it) }
+        if (activeRoot != null && hasEntryPage(activeRoot)) {
+            if (activeRoot.absolutePath != prefs.getString("template_root", null)) prefs.edit().putString("template_root", activeRoot.absolutePath).apply()
+            val root = activeRoot
             val files = root.walkTopDown().filter { it.isFile }.toList()
             val html = files.count { it.extension.equals("html", true) }
             val scripts = files.count { it.extension.equals("js", true) }
