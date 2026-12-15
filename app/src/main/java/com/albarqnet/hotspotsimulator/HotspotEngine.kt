@@ -172,7 +172,6 @@ class HotspotEngine {
             "chap-id" to "\\001",
             "chap-challenge" to "\\357\\015\\330\\013\\021\\234\\145\\245\\303\\253\\142\\246\\133\\175\\375\\316",
             "popup" to "false",
-            "login-by" to "http-chap",
             "refresh-timeout" to "1m",
             "session-id" to "ALBARQ-LOCAL",
             "advert-pending" to "no",
@@ -207,27 +206,42 @@ class HotspotEngine {
     private fun sessionJson(session: ActiveSession, action: String): String {
         val state = snapshot()
         val remain = (100L * 1024L * 1024L - state.bytesIn - state.bytesOut).coerceAtLeast(0)
+        val remainIn = (50L * 1024L * 1024L - state.bytesIn).coerceAtLeast(0)
+        val remainOut = (50L * 1024L * 1024L - state.bytesOut).coerceAtLeast(0)
+        val elapsed = ((System.currentTimeMillis() - session.connectedAt) / 1000L).coerceAtLeast(0)
+        val secondsLeft = (3600L - elapsed).coerceAtLeast(0)
         return JSONObject()
             .put("logged_in", true)
             .put("link_login_only", "/login")
+            .put("link_login", "/login")
             .put("link_logout", "/logout")
             .put("link_status", "/status")
+            .put("link_orig", "/")
             .put("username", session.username)
             .put("username2", session.username)
             .put("nas_id", "AL-BARQ NET Simulator")
             .put("ip", session.ip)
             .put("mac", session.mac)
+            .put("mac_esc", "02%3A00%3A00%3A00%3A00%3A01")
+            .put("server_name", "AL-BARQ NET Simulator")
+            .put("login_by", "http-chap")
             .put("trial", "no")
             .put("sspeed", session.speed + "_")
             .put("update", session.speed + "_Uoff")
             .put("domain", session.speed)
             .put("bytes_in", state.bytesIn.toString())
             .put("bytes_out", state.bytesOut.toString())
+            .put("bytes_in_nice", "${state.bytesIn} B")
+            .put("bytes_out_nice", "${state.bytesOut} B")
             .put("remain_bytes_total", remain.toString())
-            .put("session_time_left", "59m59s")
-            .put("session_time_left_secs", "3599")
+            .put("remain_bytes_in", remainIn.toString())
+            .put("remain_bytes_out", remainOut.toString())
+            .put("packets_in", (state.bytesIn / 1024L).toString())
+            .put("packets_out", (state.bytesOut / 1024L).toString())
+            .put("session_time_left", formatDuration(secondsLeft))
+            .put("session_time_left_secs", secondsLeft.toString())
             .put("uptime", state.uptimeText)
-            .put("uptime_secs", ((System.currentTimeMillis() - session.connectedAt) / 1000L).toString())
+            .put("uptime_secs", elapsed.toString())
             .put("bytesm", "m056fd9fdfdsffsdffdfd1697455${session.username}dsfd6571fgfgfgfgdf53sdfdsfgsd14")
             .put("action", action)
             .toString()
