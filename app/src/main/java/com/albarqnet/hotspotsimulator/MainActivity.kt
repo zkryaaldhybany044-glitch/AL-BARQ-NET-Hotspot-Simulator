@@ -40,10 +40,15 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(7, 19, 38)
         window.navigationBarColor = Color.rgb(7, 19, 38)
+        if (savedInstanceState == null) clearPreviousProjects()
         buildScreen()
         refreshImportedState()
     }
 
+    private fun clearPreviousProjects() {
+        File(filesDir, "templates").deleteRecursively()
+        prefs.edit().remove("template_root").remove("template_roots").apply()
+    }
     private fun buildScreen() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -64,7 +69,7 @@ class MainActivity : Activity() {
             text = "AL-BARQ NET"
             textSize = 25f
             gravity = Gravity.CENTER
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = Typeface.create(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
         }, matchWrap())
         content.addView(TextView(this).apply {
@@ -332,7 +337,7 @@ class MainActivity : Activity() {
             text = value
             textSize = size
             setTextColor(color)
-            if (bold) typeface = Typeface.DEFAULT_BOLD
+            if (bold) typeface = Typeface.create(typeface, Typeface.BOLD)
         }
 
     private fun actionButton(value: String, color: Int) = Button(this).apply {
