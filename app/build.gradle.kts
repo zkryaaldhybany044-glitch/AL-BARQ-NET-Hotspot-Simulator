@@ -3,6 +3,23 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val decodeCairoFont = tasks.register("decodeCairoFont") {
+    val encodedFont = rootProject.file(".build-assets/Cairo-Variable.ttf.base64")
+    val decodedFont = layout.projectDirectory.file("src/main/res/font/cairo_variable.ttf").asFile
+    inputs.file(encodedFont)
+    outputs.file(decodedFont)
+    doLast {
+        require(encodedFont.isFile) { "Missing Cairo font source: ${encodedFont.absolutePath}" }
+        val encoded = encodedFont.readText().filterNot { it.isWhitespace() }
+        decodedFont.parentFile.mkdirs()
+        decodedFont.writeBytes(java.util.Base64.getDecoder().decode(encoded))
+    }
+}
+
+tasks.matching { it.name == "preBuild" }.configureEach {
+    dependsOn(decodeCairoFont)
+}
+
 android {
     namespace = "com.albarqnet.hotspotsimulator"
     compileSdk = 35
@@ -11,8 +28,8 @@ android {
         applicationId = "com.albarqnet.hotspotsimulator"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
     }
 
     signingConfigs {
