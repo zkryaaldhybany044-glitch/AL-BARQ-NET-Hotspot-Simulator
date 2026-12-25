@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,7 +14,7 @@ val decodeCairoFont = tasks.register("decodeCairoFont") {
         require(encodedFont.isFile) { "Missing Cairo font source: ${encodedFont.absolutePath}" }
         val encoded = encodedFont.readText().filterNot { it.isWhitespace() }
         decodedFont.parentFile.mkdirs()
-        decodedFont.writeBytes(java.util.Base64.getDecoder().decode(encoded))
+        decodedFont.writeBytes(Base64.getDecoder().decode(encoded))
     }
 }
 
