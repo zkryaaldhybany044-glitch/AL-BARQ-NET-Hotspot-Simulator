@@ -8,3 +8,6 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Generated Cairo font decoded from the licensed source file during Android build
+app/src/main/res/font/cairo_variable.ttf
